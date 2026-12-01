@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e0f12">
+<title>Dungeon</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>Dungeon</h1>
+  <nav aria-label="Sections">
+    <button class="tab on" data-view="library" aria-current="page">Library</button>
+    <button class="tab" data-view="anime" aria-current="false">Anime</button>
+    <button class="tab" data-view="recaps" aria-current="false">Recaps</button>
+  </nav>
+  <div class="actions">
+    <div class="hist"><button id="undoB" class="ico" aria-label="Undo" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg></button>
+    <button id="redoB" class="ico" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 14 20 9 15 4"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/></svg></button></div>
+    <button id="backup" class="ghost">Backup</button>
+    <button id="restore" class="ghost">Restore</button>
+    <input id="restoreFile" type="file" accept="application/json" hidden aria-label="Backup file">
+    <button id="add" class="primary">+ Add Collection</button>
+  </div>
+</header>
+<section class="hero" id="hero">
+  <div class="hero-img" role="img" aria-label="A lone figure standing on a snowy peak beneath a glowing opening in the clouds"></div>
+  <div class="hero-shade"></div>
+  <div class="hero-copy">
+    <p class="eyebrow rv">Welcome Soravid, to your own</p>
+    <h2 class="hero-title" aria-label="Dungeon"></h2>
+    <p class="hero-sub rv">Deep underground, past the noise your vault of film, your lore of choice. Which world are you stepping into tonight?</p>
+    <div class="hero-cta rv"><a class="btn primary" href="#library">Open library</a><button id="heroAdd" class="ghost">+ Add Collection</button></div>
+  </div>
+  <a class="cue" href="#library" aria-label="Scroll down to your library"><span>Scroll</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</section>
+<main>
+  <section id="library">
+    <div class="bar" role="search" aria-label="Library search and filters">
+      <div class="srch">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 16l4.5 4.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <input id="q" type="search" placeholder="Search your library…" aria-label="Search your library">
+      </div>
+      <div class="filters">
+        <select id="fType" aria-label="Filter by type"><option value="">All types</option><option value="movie">Movies</option><option value="tv">TV shows</option><option value="anime">Anime</option></select>
+        <select id="fStatus" aria-label="Filter by status"><option value="">Any status</option><option value="want">Want to Watch</option><option value="watching">Watching</option><option value="paused">Paused</option><option value="finished">Finished</option><option value="dropped">Dropped</option></select>
+        <select id="fTag" aria-label="Filter by genre or tag"></select>
+        <button id="favF" class="ghost" aria-pressed="false">♥ My GOAT</button>
+      </div>
+      <div class="sortg">
+        <select id="sort" aria-label="Sort by"><option value="added">Recently added</option><option value="title">Title</option><option value="rating">Rating</option><option value="watched">Date watched</option><option value="year">Release year</option></select>
+        <button id="rev" aria-pressed="false" title="Reverse sort order">⇅ Reverse</button>
+        <button id="mode" class="ghost">List view</button>
+      </div>
+      <span id="count" class="muted" aria-live="polite"></span>
+    </div>
+    <div id="grid" class="grid"></div>
+  </section>
+  <section id="recaps" hidden>
+    <div class="rbar">
+      <select id="rMode" aria-label="Recap period"><option value="month">Monthly</option><option value="year">Yearly</option></select>
+      <button id="rPrev" aria-label="Previous period">‹</button>
+      <h2 id="rLabel"></h2>
+      <button id="rNext" aria-label="Next period">›</button>
+    </div>
+    <div id="rBody"></div>
+    <p class="muted">Sources: finished titles are counted by their finish date; episodes by the date you logged the progress.</p>
+  </section>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form id="f" novalidate>
+    <header class="dhead"><h2 id="dlgTitle">Add to collection</h2><div class="dact"><button type="button" id="favB" class="ico" aria-pressed="false" aria-label="My GOAT" title="My GOAT"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-9.33-8.7C.74 8.7 2.9 5 6.4 5c2 0 3.5 1.1 5.6 3.2C14.1 6.1 15.6 5 17.6 5c3.5 0 5.66 3.7 3.73 7.3C19 16.65 12 21 12 21z"/></svg></button><button type="button" id="x" class="ico" aria-label="Close">✕</button></div></header>
+    <div class="dbody">
+    <div class="cols">
+      <div>
+        <div id="drop" class="drop" tabindex="0" role="button" aria-label="Poster: click to choose, drop, or paste an image">
+          <img id="pimg" alt="Selected poster" hidden>
+          <span id="ph">Click, drop or paste<br>a poster image</span>
+        </div>
+        <input id="pfile" type="file" accept="image/*" hidden aria-label="Poster image file">
+        <button type="button" id="recrop" class="ghost" hidden>Crop poster</button>
+      </div>
+      <div>
+        <label>Title<input id="title" required autocomplete="off"></label>
+        <div class="row">
+          <label>Type<select id="type"><option value="movie">Movie</option><option value="tv">TV show</option><option value="anime">Anime</option></select></label>
+          <label id="yearL">Release year<input id="year" type="number" min="1888" max="2100"></label>
+          <label>Rating (0–10)<input id="rating" type="number" min="0" max="10" step="0.1"></label>
+        </div>
+        <label>Status<select id="status"><option value="want">Want to Watch</option><option value="watching">Watching</option><option value="paused">Paused</option><option value="finished">Finished</option><option value="dropped">Dropped</option></select></label>
+        <div id="hint" class="hint" hidden></div>
+        <div class="row">
+          <label>Date started<input id="started" type="date"></label>
+          <label>Date finished<input id="finished" type="date"></label>
+        </div>
+        <label>Genres / tags (comma separated)<input id="tags" placeholder="sci-fi, comfort watch"></label>
+        <label>Personal note<textarea id="note" rows="3" maxlength="600"></textarea></label>
+      </div>
+    </div>
+    <fieldset id="tv" hidden>
+      <legend>TV progress</legend>
+      <div class="row">
+        <label>Current season<input id="cs" type="number" min="1"></label>
+        <label>Current episode<input id="ce" type="number" min="1"></label>
+        <p id="sum" class="sum"></p>
+      </div>
+      <p class="muted">Set watched / total episodes per season, then tap an episode number to ★ favorite it.</p>
+      <div id="seasons"></div>
+      <div class="row"><button type="button" id="addS" class="ghost">+ Add season</button><button type="button" id="delS" class="ghost">Remove last season</button></div>
+    </fieldset>
+    <fieldset id="ani" hidden>
+        <legend>Episodes</legend>
+        <div class="ctr">
+          <button type="button" id="aMinus" class="step" aria-label="One episode less">−</button>
+          <label>Watched<input id="aWatched" type="number" min="0" inputmode="numeric"></label>
+          <button type="button" id="aPlus" class="step" aria-label="One episode more">+</button>
+          <label>Total (optional)<input id="aTotal" type="number" min="0" inputmode="numeric"></label>
+          <p id="aSum" class="sum"></p>
+        </div>
+      </fieldset>
+      <div id="dupe" class="hint warn" hidden></div>
+    <p id="err" class="err" role="alert"></p>
+    </div>
+    <div class="foot">
+      <button type="button" id="del" class="danger" hidden>Delete</button><span class="sp"></span>
+      <button type="button" id="cancel" class="ghost">Cancel</button>
+      <button type="submit" class="primary">Save</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="crop" aria-labelledby="cropT">
+  <form method="dialog">
+    <h2 id="cropT">Crop poster</h2>
+    <p class="muted">Drag to reposition. Scroll or use the slider to zoom.</p>
+    <canvas id="cv" width="600" height="900" tabindex="0" aria-label="Poster crop area. Arrow keys move the image."></canvas>
+    <label>Zoom<input id="zoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+    <div class="foot"><span class="sp"></span><button value="cancel" class="ghost">Cancel</button><button value="use" class="primary">Use crop</button></div>
+  </form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js" defer></script>
+</body>
+</html>
